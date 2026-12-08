@@ -10,14 +10,16 @@ for (const path of await htmlPages(resolve('site'))) {
   for (const width of [375, 1440]) {
     test(`${path}: axe, keyboard and layout at ${width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
+      // Light is the default for every visitor, even when the device prefers dark (shared 0114).
+      await page.emulateMedia({ colorScheme: 'dark' });
       const response = await page.goto('/' + path);
       expect(response.status()).toBe(200);
       await page.evaluate(() => document.fonts.ready);
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      // The product remains dark even with a light OS preference, without script.
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(14, 15, 17)');
+      expect(await page.evaluate(() => document.documentElement.hasAttribute('data-theme'))).toBe(false);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
       await page.keyboard.press('Tab');
       await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
       await page.keyboard.press('Enter');
@@ -41,4 +43,16 @@ test('missing URLs return a usable 404 and the return link works', async ({ page
   await page.getByRole('link', { name: 'Return home' }).click();
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Open designs.');
+});
+test('the theme switch turns dark on, keeps the choice, and passes axe in dark', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  await page.getByRole('radio', { name: 'Light' }).check();
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-theme'))).toBe(false);
 });
