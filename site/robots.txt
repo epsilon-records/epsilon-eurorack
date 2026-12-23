@@ -1,3 +1,4 @@
+# Public pages are open to all crawlers, including AI crawlers.
 User-agent: *
 Allow: /
 Sitemap: https://eurorack.epsilonrecords.com/sitemap.xml
