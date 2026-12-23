@@ -1,0 +1,15 @@
+/* TEAM */
+Founder/Engineer: Nathaniel Houk
+Organization: Epsilon Records
+Location: Amsterdam, Netherlands
+Contact: hello@epsilonrecords.com
+Site: https://epsilonrecords.com/
+Credits: Design and engineering of the Epsilon Audio Eurorack hardware line, including the open hardware designs published at eurorack.epsilonrecords.com.
+
+/* SITE */
+Last update: 2026-12-23
+Language: English
+Doctype: HTML5
+Standards: HTML5, CSS3, JavaScript
+Components: Space Grotesk, JetBrains Mono, SVG
+Software: html-validate, Playwright, axe-core, linkedom
