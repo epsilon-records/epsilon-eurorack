@@ -1,0 +1,10 @@
+{
+  "name": "Epsilon Audio · Eurorack",
+  "short_name": "Eurorack",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#4fb3e8",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

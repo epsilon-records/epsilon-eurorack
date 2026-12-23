@@ -1,0 +1,9 @@
+# Epsilon Audio · Eurorack
+
+> Open hardware designs for Eurorack, from Epsilon Records. A new home for sound you can build yourself.
+
+First module in development.
+
+## Public pages
+
+- [Epsilon Audio · Eurorack](https://eurorack.epsilonrecords.com/): Open designs come first. Explore how the hardware works, build it, and make it your own.
