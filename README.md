@@ -21,6 +21,7 @@ Open `http://127.0.0.1:4173`. Missing paths serve the site's 404 page with a 404
 ## Content and design
 
 - `site/` is published as-is. `netlify.toml` requires an explicit `-preview` branch suffix for deploy previews. Netlify site setup and DNS belong to the Oracle.
+- `site/humans.txt` follows the [humanstxt.org](https://humanstxt.org/) standard and is served at `/humans.txt` as `text/plain`. Every page links to it with `rel="author"`; `scripts/humans.test.mjs` checks its sections and `tests/humans.spec.mjs` checks the served status and content type.
 - `site/modules/_template.html` contains placeholders only. Keep it unlinked, marked `noindex`, and outside the sitemap. Do not fill it with module information until the Oracle confirms publication readiness.
 - `site/tokens.css` is a verbatim mirror of the shared design canon at knowledge commit `d7cffb32735dda3611de7fc538b623733d89811e`. Set `data-product="eurorack"` and `data-theme="dark"`; do not add local colour/type tokens.
 - Plex font files, their OFL licence and `fonts.css` come from epsilon-plugins commit `204be941987abbb8f6486070d022398b3b4eed0b`. Fonts are self-hosted.
