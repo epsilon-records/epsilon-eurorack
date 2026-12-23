@@ -6,13 +6,16 @@
   "scripts": {
     "check:html": "html-validate 'site/**/*.html'",
     "check:links": "node scripts/check-links.mjs",
+    "check:lighthouse": "node scripts/lighthouse-median.mjs",
     "test": "npm run check:html && npm run check:links && node --test scripts/*.test.mjs && playwright test",
     "serve": "node tests/server.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
+    "chrome-launcher": "1.2.3",
     "html-validate": "11.21.1",
+    "lighthouse": "12.8.2",
     "linkedom": "0.18.15"
   }
 }
