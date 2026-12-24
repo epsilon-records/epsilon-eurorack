@@ -7,7 +7,8 @@
     "check:html": "html-validate 'site/**/*.html'",
     "check:links": "node scripts/check-links.mjs",
     "check:lighthouse": "node scripts/lighthouse-median.mjs",
-    "test": "npm run check:html && npm run check:links && node --test scripts/*.test.mjs && playwright test",
+    "test:unit": "node --test scripts/*.test.mjs plugins/**/*.test.mjs",
+    "test": "npm run check:html && npm run check:links && npm run test:unit && playwright test",
     "serve": "node tests/server.mjs"
   },
   "devDependencies": {

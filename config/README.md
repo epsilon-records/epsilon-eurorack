@@ -1,34 +1,31 @@
 # Lighthouse gates
 
-Two checks use the thresholds in `netlify.toml`. Only the first can stop a deploy.
+Two checks score the home page with Lighthouse on its mobile settings. Both run it three times, take the median score of each category and compare it with the thresholds in `netlify.toml`. They share the code in `scripts/lighthouse-median.mjs`.
 
-| Check | Where | Lighthouse | Runs | Score used |
-| --- | --- | --- | --- | --- |
-| `@netlify/plugin-lighthouse` | Every Netlify build, before the deploy goes live | 9 | 1 | That single run |
-| `npm run check:lighthouse` | Pull request checks and local use | 12 | 3 | Median of the three |
+| Check | Where | If a median is too low |
+| --- | --- | --- |
+| `plugins/lighthouse-gate` | Every Netlify build, before the deploy goes live | The deploy fails |
+| `npm run check:lighthouse` | Pull request checks and local use | The check fails |
 
-**The deploy gate does not use the median.** The plugin has no option for repeat runs. Listing the page three times under `audits` would not help: every entry must pass, so the gate would become stricter.
-
-One slow run can therefore block a deploy of a page that is fine. If that happens, read the scores in the Netlify deploy log and retry the deploy. Do not lower a threshold.
+The median means one slow run out of three does not block a good page.
 
 ## Thresholds
 
 All four are `1.0`: `performance`, `accessibility`, `best-practices` and `seo`. They are fractions, so `1.0` is a score of 100. The third key has a hyphen. Changing any of them needs the owner's approval, and a unit test fails if one changes.
 
-`fail_deploy_on_score_thresholds` must be the string `"true"`. The plugin then runs in `onPostBuild` and fails the build. With any other value it runs after the deploy is live and cannot stop it.
+## The deploy gate
 
-## What the plugin audits
+- It installs Playwright's Chromium, serves `site/` locally and runs in `onPostBuild`, before Netlify publishes.
+- It fails the deploy if it cannot score the page. That covers a browser that does not install or start, a run without scores and a missing threshold. All three runs must give scores.
+- Headers from `netlify.toml` are not applied, so the `noindex` header on previews does not affect the SEO score.
+- Deploy previews build only for branches ending in `-preview`, so other pull requests get only the pull request check.
+- Its packages come from `devDependencies`, so Netlify must install those.
 
-- It serves `site/` from its own local server and audits the home page on the mobile settings. Headers from `netlify.toml` are not applied, so the `noindex` header on previews does not affect the SEO score.
-- Netlify picks the plugin version from its plugin directory (6.0.1 on 23 December 2026), because the plugin is not in `package.json`.
-- If Chrome cannot start, the plugin logs the error but lets the deploy through. Tested with 6.0.6. A deploy log without four scores means the gate did not run.
-- Deploy previews build only for branches ending in `-preview`, so other pull requests get only the median check.
+It replaced `@netlify/plugin-lighthouse`, which runs once per build and lets a deploy through when Chrome cannot start.
 
-## The median check
+If the gate blocks a deploy, read the three runs in the deploy log and fix the page. Do not lower a threshold.
 
-`scripts/lighthouse-median.mjs` serves `site/`, runs Lighthouse three times and fails if the median of any category is below its threshold. A run that errors fails the check.
-
-The Lighthouse versions differ and weigh performance differently, so passing this check does not guarantee that the plugin passes.
+## Running it locally
 
 ```sh
 npm ci
@@ -36,4 +33,4 @@ npx playwright install chromium
 npm run check:lighthouse
 ```
 
-Port 4173 must be free. Optional settings: `LIGHTHOUSE_RUNS` changes the number of runs, `LIGHTHOUSE_URL` audits a server that is already running, and `CHROME_PATH` picks the browser.
+Port 4173 must be free. Optional settings: `LIGHTHOUSE_RUNS` changes the number of runs, `LIGHTHOUSE_URL` audits a server that is already running, and `CHROME_PATH` picks the browser. The deploy gate always uses three runs of `site/`.

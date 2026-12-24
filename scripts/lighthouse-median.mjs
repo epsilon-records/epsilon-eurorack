@@ -1,10 +1,11 @@
 // Median-of-N Lighthouse gate for the static Eurorack site.
 //
-// Pull request check only. It runs Lighthouse several times against site/ and
-// fails when a category median is below the thresholds in netlify.toml. The
-// Netlify plugin that gates deploys audits once and does not use this median.
+// It runs Lighthouse several times against site/ and compares each category
+// median with the thresholds in netlify.toml. The pull request check runs this
+// file; the Netlify deploy gate (plugins/lighthouse-gate) imports it.
 // See config/README.md.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -35,11 +36,28 @@ export function parseThresholds(toml) {
     const match = line.match(/^\s*([A-Za-z-]+)\s*=\s*([0-9]*\.?[0-9]+)\s*$/);
     if (match) thresholds[match[1]] = Number(match[2]);
   }
+  return checkThresholds(thresholds);
+}
+
+// A missing threshold would silently skip its category.
+export function checkThresholds(thresholds) {
   for (const id of CATEGORY_IDS) {
-    if (!(id in thresholds)) throw new Error(`netlify.toml thresholds are missing '${id}'`);
+    const value = thresholds?.[id];
+    if (value === undefined) throw new Error(`thresholds are missing '${id}'`);
+    if (typeof value !== 'number' || !(value > 0 && value <= 1)) {
+      throw new Error(`threshold '${id}' must be a fraction above 0 and up to 1`);
+    }
   }
   return thresholds;
 }
+
+export function belowThreshold(medians, thresholds) {
+  return CATEGORY_IDS.filter((id) => !(medians[id] >= thresholds[id])).map(
+    (id) => `${id} median ${medians[id]} is below ${thresholds[id]}`,
+  );
+}
+
+export const format = (scores) => CATEGORY_IDS.map((id) => `${id}=${scores[id]}`).join(' ');
 
 // A run that errored has null scores. Reject it, or the median could hide it.
 export function readScores(lhr) {
@@ -72,13 +90,10 @@ async function waitForServer(url, attempts = 100) {
 
 async function resolveChromePath() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
-  try {
-    return getChromePath();
-  } catch {
-    // Fall back to the Chromium that `npx playwright install chromium` provides.
-    const { chromium } = await import('@playwright/test');
-    return chromium.executablePath();
-  }
+  // Prefer Playwright's Chromium, so CI and Netlify measure with the same browser.
+  const { chromium } = await import('@playwright/test');
+  const bundled = chromium.executablePath();
+  return existsSync(bundled) ? bundled : getChromePath();
 }
 
 async function audit(url, chromePath) {
@@ -97,11 +112,9 @@ async function audit(url, chromePath) {
   }
 }
 
-async function main() {
-  const thresholds = parseThresholds(await readFile(join(root, 'netlify.toml'), 'utf8'));
-  const runs = Number(process.env.LIGHTHOUSE_RUNS ?? 3);
-  if (!Number.isInteger(runs) || runs < 1) throw new Error('LIGHTHOUSE_RUNS must be a positive integer');
-  const externalUrl = process.env.LIGHTHOUSE_URL;
+// Median score per category. Throws if any run gives no usable scores.
+export async function measure({ runs = 3, externalUrl } = {}) {
+  if (!Number.isInteger(runs) || runs < 1) throw new Error('runs must be a positive integer');
   const url = externalUrl ?? 'http://127.0.0.1:4173/';
   const chromePath = await resolveChromePath();
 
@@ -115,33 +128,32 @@ async function main() {
 
   try {
     await waitForServer(url);
-    const runsScores = [];
+    const results = [];
     for (let i = 0; i < runs; i++) {
       const scores = await audit(url, chromePath);
-      runsScores.push(scores);
-      console.log(
-        `run ${i + 1}/${runs}: ` +
-          CATEGORY_IDS.map((id) => `${id}=${scores[id]}`).join(' '),
-      );
+      results.push(scores);
+      console.log(`run ${i + 1}/${runs}: ${format(scores)}`);
     }
-
     const medians = Object.fromEntries(
-      CATEGORY_IDS.map((id) => [id, median(runsScores.map((scores) => scores[id]))]),
+      CATEGORY_IDS.map((id) => [id, median(results.map((scores) => scores[id]))]),
     );
-    console.log(`median of ${runs}: ` + CATEGORY_IDS.map((id) => `${id}=${medians[id]}`).join(' '));
-
-    const failed = CATEGORY_IDS.filter((id) => medians[id] < thresholds[id]);
-    if (failed.length > 0) {
-      for (const id of failed) {
-        console.error(`FAIL ${id}: median ${medians[id]} < threshold ${thresholds[id]}`);
-      }
-      process.exitCode = 1;
-    } else {
-      console.log('PASS: all category medians meet the netlify.toml thresholds');
-    }
+    console.log(`median of ${runs}: ${format(medians)}`);
+    return medians;
   } finally {
-    if (server) server.kill();
+    server?.kill();
   }
+}
+
+async function main() {
+  const thresholds = parseThresholds(await readFile(join(root, 'netlify.toml'), 'utf8'));
+  const medians = await measure({
+    runs: Number(process.env.LIGHTHOUSE_RUNS ?? 3),
+    externalUrl: process.env.LIGHTHOUSE_URL,
+  });
+  const failures = belowThreshold(medians, thresholds);
+  for (const failure of failures) console.error(`FAIL ${failure}`);
+  if (failures.length > 0) process.exitCode = 1;
+  else console.log('PASS: all category medians meet the netlify.toml thresholds');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

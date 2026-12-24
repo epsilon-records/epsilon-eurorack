@@ -5,14 +5,11 @@
   # Netlify skips when ignore returns 0. Deploy previews require an explicit branch suffix.
   ignore = "[ \"$CONTEXT\" = \"deploy-preview\" ] && [ \"${HEAD%-preview}\" = \"$HEAD\" ]"
 
-# Deploy gate: one Lighthouse run per build; any category below its threshold fails the deploy.
+# Deploy gate: the median of three Lighthouse runs must meet every threshold, or the deploy fails.
 # Thresholds are fractions: 1.0 = 100. Do not lower them without the owner's approval.
-# The median of three runs is a separate pull request check. See config/README.md.
+# See config/README.md.
 [[plugins]]
-  package = "@netlify/plugin-lighthouse"
-
-  [plugins.inputs]
-    fail_deploy_on_score_thresholds = "true"
+  package = "./plugins/lighthouse-gate"
 
   [plugins.inputs.thresholds]
     performance = 1.0

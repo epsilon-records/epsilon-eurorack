@@ -48,9 +48,3 @@ test('readScores rejects an errored run instead of letting the median hide it', 
   categories.performance = { score: null };
   assert.throws(() => readScores({ categories }), /no score for 'performance'/);
 });
-
-test('the Netlify plugin is set to fail the deploy', async () => {
-  const toml = await readFile(new URL('../netlify.toml', import.meta.url), 'utf8');
-  assert.match(toml, /package = "@netlify\/plugin-lighthouse"/);
-  assert.match(toml, /fail_deploy_on_score_thresholds = "true"/);
-});
