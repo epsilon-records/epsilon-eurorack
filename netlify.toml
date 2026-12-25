@@ -5,6 +5,18 @@
   # Netlify skips when ignore returns 0. Deploy previews require an explicit branch suffix.
   ignore = "[ \"$CONTEXT\" = \"deploy-preview\" ] && [ \"${HEAD%-preview}\" = \"$HEAD\" ]"
 
+# Deploy gate: the median of three Lighthouse runs must meet every threshold, or the deploy fails.
+# Thresholds are fractions: 1.0 = 100. Do not lower them without the owner's approval.
+# See config/README.md.
+[[plugins]]
+  package = "./plugins/lighthouse-gate"
+
+  [plugins.inputs.thresholds]
+    performance = 1.0
+    accessibility = 1.0
+    best-practices = 1.0
+    seo = 1.0
+
 [[headers]]
   for = "/img/*"
   [headers.values]

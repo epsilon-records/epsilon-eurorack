@@ -18,6 +18,8 @@ Open `http://127.0.0.1:4173`. Missing paths serve the site's 404 page with a 404
 
 `npm test` validates all HTML, checks internal assets and fragments plus external navigation links, then runs Chromium/axe on every HTML page at 375 px and 1440 px. It also checks keyboard navigation, sticky-header clearance, overflow, the dark theme under a light OS preference, and the 404 return link. Playwright writes screenshots to `test-results/` and a report to `playwright-report/`; CI uploads both.
 
+`npm run check:lighthouse` checks the median of three Lighthouse runs. Netlify takes the same median on every build and blocks the deploy below 100 in any category. See [config/README.md](config/README.md).
+
 ## Content and design
 
 - `site/` is published as-is. `netlify.toml` requires an explicit `-preview` branch suffix for deploy previews. Netlify site setup and DNS belong to the Oracle.

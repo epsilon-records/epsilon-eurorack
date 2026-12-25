@@ -1,0 +1,5 @@
+name: lighthouse-gate
+inputs:
+  - name: thresholds
+    required: true
+    description: Minimum median score per Lighthouse category, as fractions (1.0 = 100).
