@@ -1,5 +1,7 @@
 # Epsilon Audio: Eurorack
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/e0965596-5284-4cbc-a6ec-9bff31d7b09e/deploy-status)](https://app.netlify.com/projects/epsilon-eurorack/deploys) [![Site checks](https://github.com/epsilon-records/epsilon-eurorack/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/epsilon-records/epsilon-eurorack/actions/workflows/checks.yml)
+
 Source for [eurorack.epsilonrecords.com](https://eurorack.epsilonrecords.com), the home of Epsilon Audio's Eurorack modules, published by Epsilon Records. The plugins live at [plugins.epsilonrecords.com](https://plugins.epsilonrecords.com).
 
 The site is static and served by Netlify from `site/`. Agents working here: read [AGENTS.md](AGENTS.md).
