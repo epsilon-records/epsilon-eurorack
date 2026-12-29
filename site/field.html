@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-product="eurorack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field 01 · Epsilon Audio</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="field.css">
+<script defer src="field.js">
+</script>
+</head>
+<body>
+
+<header>
+<b>EPSILON AUDIO</b>
+<span>FIELD 01 &nbsp; / &nbsp; DESIGN STUDIES</span>
+</header>
+<main>
+<div class="stage">
+<div class="toolbar">
+<span id="counter">
+</span>
+<button type="button" id="reset">Front view</button>
+</div>
+<svg id="model" xmlns="http://www.w3.org/2000/svg" viewBox="-43 -71 86 142" role="img" aria-label="Rotatable Eurorack model">
+</svg>
+<label>Rotate <input type="range" min="-62" max="62" value="-18" id="yaw">
+</label>
+</div>
+<article>
+<small>10 HP &nbsp; / &nbsp; 3U &nbsp; / &nbsp; CONCEPT</small>
+<h1 id="title">
+</h1>
+<h2 id="kind">
+</h2>
+<p id="desc">
+</p>
+<div id="spec">
+</div>
+<h3>First patch</h3>
+<p id="patch">
+</p>
+<div class="buttons">
+<button type="button" id="mesh">Export GLB</button>
+<button type="button" id="plate">Faceplate SVG</button>
+<button type="button" id="source">Blender script</button>
+<button type="button" id="config">Patch maps</button>
+</div>
+</article>
+</main>
+<nav id="list" aria-label="Select an instrument">
+</nav>
+<footer>50.5 × 128.5 × 2 mm nominal panel · Visual prototypes only · No circuit boards or tested firmware. Source and artwork released under MIT.</footer>
+<details>
+<summary>Editable source · Blender, panel firmware and licence</summary>
+<p>Save the script as field.py beside an empty models folder. Run in a new background process with Blender 4.x. The script builds separate .blend and .glb studies. No hardware drivers or audio engine are included.</p>
+<pre>blender -b --factory-startup --python-exit-code 1 -P field.py</pre>
+<button type="button" id="cpp">Panel.hpp · C++17</button>
+<button type="button" id="offline">Save offline viewer</button>
+<pre id="code">
+</pre>
+<pre>MIT License
+
+Copyright (c) 2026 Epsilon Records
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+</details>
+</body>
+</html>
